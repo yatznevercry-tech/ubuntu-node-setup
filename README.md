@@ -50,6 +50,25 @@ Komponen panel dipasang memakai installer komunitas `pterodactyl-installer`,
 bukan installer resmi. Nama repo ini sengaja netral agar tidak dikira proyek
 resmi atau tiruan proyek lain; yang menentukan adalah isi skrip, bukan namanya.
 
+## Uji otomatis dan perbaikan
+
+Installer diuji berulang di Ubuntu 24.04 bersih. Bug yang pernah muncul dan
+sudah diperbaiki:
+
+- `curl`/`python3`/`gpg` dipakai sebelum dipasang → kini dipasang lebih dulu.
+- `umask 077` membuat keyring apt 0600 sehingga apt menolak repo Cloudflare
+  dan Docker → keyring diset 0644 dan tahap Wings berjalan dengan `umask 022`.
+- `umask 077` juga membuat `/var/www/pterodactyl` 0700 milik root → Panel 404
+  dan Wings gagal mengambil konfigurasi. Izin kini dinormalkan ke `www-data`
+  (folder 755, file 644, `.env` 600).
+- `df -Pm --output` tidak valid (opsi saling eksklusif) → memakai `df -Pm`.
+- Unit systemd oneshot tanpa bagian `[Install]` tidak boleh di-`enable` → hanya
+  dijalankan.
+
+Di VM asli, Wings langsung aktif karena Docker host tidak bentrok subnet. Di
+dalam container bersarang, Wings butuh `{"bip":"172.30.0.1/16"}` pada
+`/etc/docker/daemon.json`; ini bukan masalah pada VM OCI.
+
 ## Gratis
 
 Script, GitHub repo, dan TryCloudflare Quick Tunnel tidak berbayar saat ini,
