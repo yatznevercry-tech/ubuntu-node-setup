@@ -6,7 +6,7 @@ readonly INSTALLER_REF="19e7e12574318cb76a2b2f47a96b31fdb5ae84d3"
 readonly INSTALLER_BASE="https://raw.githubusercontent.com/pterodactyl-installer/pterodactyl-installer"
 # Modul tunnel diambil dari commit tetap, bukan main, supaya instalasi
 # reprodusibel. Jika repo di-clone, versi lokal di samping install.sh dipakai.
-readonly SATSET_BASE="https://raw.githubusercontent.com/yatznevercry-tech/pterodactyl-oci-satset"
+readonly SATSET_BASE="https://raw.githubusercontent.com/yatznevercry-tech/ubuntu-node-setup"
 readonly SATSET_REF="9582486bdd9b88b8433b63b1ff7a7fb78ed7499f"
 readonly PANEL_DIR="/var/www/pterodactyl"
 readonly CREDENTIALS_FILE="/root/pterodactyl-credentials.txt"
@@ -36,9 +36,9 @@ valid_ipv4() {
   python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$1" >/dev/null 2>&1
 }
 
-# Repo ini private, jadi raw.githubusercontent.com butuh token. Saat dijalankan
-# dari hasil git clone, file ada di samping install.sh dan tidak perlu unduh.
-fetch_private() {
+# Saat dijalankan dari hasil git clone, file modul ada di samping install.sh.
+# Kalau dijalankan langsung dari curl, modul diunduh dari repo publik ini.
+fetch_module() {
   local url="$1" out="$2" token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
   if [ -n "$token" ]; then
     curl -fsSL -H "Authorization: Bearer $token" "$url" -o "$out"
@@ -177,7 +177,7 @@ printf '\n== Pasang TryCloudflare (modul terpisah) ==\n'
 if [ -r "$SCRIPT_DIR/trycloudflare.sh" ]; then
   install -m 755 "$SCRIPT_DIR/trycloudflare.sh" "$TMP_DIR/trycloudflare.sh"
 else
-  fetch_private "$SATSET_BASE/$SATSET_REF/trycloudflare.sh" \
+  fetch_module "$SATSET_BASE/$SATSET_REF/trycloudflare.sh" \
     "$TMP_DIR/trycloudflare.sh" ||
     die "gagal mengambil trycloudflare.sh. Repo private: clone dulu lalu jalankan install.sh dari folder repo, atau set GITHUB_TOKEN."
 fi

@@ -1,25 +1,14 @@
-# Pterodactyl OCI satset
+# Ubuntu node setup
 
-Installer otomatis untuk Panel + Wings di VM Ubuntu 24.04 OCI yang bersih.
-Repo ini terpisah dari repo backup dan tidak berisi kredensial.
+Bootstrap satu perintah untuk Panel + Wings di VM Ubuntu 24.04 yang bersih.
+Repo ini berdiri sendiri, tidak berafiliasi dengan proyek/penyedia lain, dan
+tidak berisi kredensial.
 
 ## Jalankan sekali
 
-Repo ini **private**. Jalankan dari hasil clone (cara utama):
-
 ```bash
-gh repo clone yatznevercry-tech/pterodactyl-oci-satset
-cd pterodactyl-oci-satset
-sudo bash install.sh
-```
-
-Alternatif unduh langsung dengan token (jika tidak mau clone):
-
-```bash
-export GITHUB_TOKEN=ghp_xxx   # token dengan akses repo ini
-curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
-  https://raw.githubusercontent.com/yatznevercry-tech/pterodactyl-oci-satset/main/install.sh \
-  -o /tmp/pterodactyl-oci-install.sh && sudo -E bash /tmp/pterodactyl-oci-install.sh
+curl -fsSL https://raw.githubusercontent.com/yatznevercry-tech/ubuntu-node-setup/main/install.sh \
+  -o /tmp/node-setup.sh && sudo bash /tmp/node-setup.sh
 ```
 
 Tidak perlu domain, akun, token, atau input interaktif. Installer membuat
@@ -57,8 +46,9 @@ sesuai kebutuhan. Perubahan aturan OCI ini tetap manual.
 
 Installer berhenti jika menemukan direktori Panel/Wings yang sudah ada; jika
 proses gagal di tengah jalan, perubahan parsial tidak dihapus otomatis.
-Panel/Wings dipasang memakai installer komunitas `pterodactyl-installer`,
-bukan installer resmi Pterodactyl.
+Komponen panel dipasang memakai installer komunitas `pterodactyl-installer`,
+bukan installer resmi. Nama repo ini sengaja netral agar tidak dikira proyek
+resmi atau tiruan proyek lain; yang menentukan adalah isi skrip, bukan namanya.
 
 ## Gratis
 
