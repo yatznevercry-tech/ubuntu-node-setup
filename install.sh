@@ -67,6 +67,18 @@ done
 systemctl is-active --quiet nginx && die "nginx sudah berjalan; gunakan VM Ubuntu yang bersih"
 systemctl is-active --quiet docker && die "Docker sudah berjalan; gunakan VM Ubuntu yang bersih"
 
+# Sisa percobaan sebelumnya: repo Cloudflare bisa membuat apt gagal sebelum
+# keyring dibuat ulang dengan izin benar. Repo ditambahkan lagi di bawah.
+rm -f /etc/apt/sources.list.d/cloudflared.list
+
+# Image Ubuntu "bersih" kadang belum punya curl/python3. Pasang prasyarat di
+# awal supaya deteksi IP publik dan pembuatan password tidak gagal.
+if ! command -v curl >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1 ||
+  ! command -v gpg >/dev/null 2>&1; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl gpg python3
+fi
+
 printf '%s\n' \
   'Installer ini memasang Panel + Wings di VM Ubuntu 24.04 yang bersih.' \
   'Panel/Wings memakai TryCloudflare Quick Tunnel sementara; game memakai IP OCI.' \
@@ -107,9 +119,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 install -d -m 755 /usr/share/keyrings
 curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg |
   gpg --dearmor --yes -o /usr/share/keyrings/cloudflare-main.gpg
+# umask 077 membuat keyring 0600; apt (user _apt) harus bisa membacanya.
+chmod 644 /usr/share/keyrings/cloudflare-main.gpg
 printf '%s\n' \
   'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' \
   >/etc/apt/sources.list.d/cloudflared.list
+chmod 644 /etc/apt/sources.list.d/cloudflared.list
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y cloudflared
 
@@ -126,10 +141,16 @@ env \
 
 printf '\n== Pasang Wings ==\n'
 curl -fsSL "$INSTALLER_BASE/$INSTALLER_REF/installers/wings.sh" -o "$TMP_DIR/wings.sh"
-env \
-  GITHUB_BASE_URL="$INSTALLER_BASE" GITHUB_SOURCE="$INSTALLER_REF" \
-  INSTALL_MARIADB="false" CONFIGURE_FIREWALL="false" CONFIGURE_LETSENCRYPT="false" \
-  bash "$TMP_DIR/wings.sh"
+# wings.sh membuat keyring repo Docker. Dengan umask 077 warisan skrip ini,
+# keyring menjadi 0600 dan apt (user _apt) menolak repo Docker. Jalankan
+# tahap ini dengan umask 022; file konfigurasi sensitif dibuat setelahnya.
+(
+  umask 022
+  env \
+    GITHUB_BASE_URL="$INSTALLER_BASE" GITHUB_SOURCE="$INSTALLER_REF" \
+    INSTALL_MARIADB="false" CONFIGURE_FIREWALL="false" CONFIGURE_LETSENCRYPT="false" \
+    bash "$TMP_DIR/wings.sh"
+)
 
 printf '\n== Hubungkan Panel, node, dan allocation ==\n'
 cd "$PANEL_DIR"
