@@ -7,7 +7,7 @@ readonly INSTALLER_BASE="https://raw.githubusercontent.com/pterodactyl-installer
 # Modul tunnel diambil dari commit tetap, bukan main, supaya instalasi
 # reprodusibel. Jika repo di-clone, versi lokal di samping install.sh dipakai.
 readonly SATSET_BASE="https://raw.githubusercontent.com/yatznevercry-tech/pterodactyl-oci-satset"
-readonly SATSET_REF="bfd862e8e81088b24e3191ae1a6d2b3bff077bf0"
+readonly SATSET_REF="9582486bdd9b88b8433b63b1ff7a7fb78ed7499f"
 readonly PANEL_DIR="/var/www/pterodactyl"
 readonly CREDENTIALS_FILE="/root/pterodactyl-credentials.txt"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
