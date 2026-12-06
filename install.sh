@@ -36,6 +36,17 @@ valid_ipv4() {
   python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$1" >/dev/null 2>&1
 }
 
+# Repo ini private, jadi raw.githubusercontent.com butuh token. Saat dijalankan
+# dari hasil git clone, file ada di samping install.sh dan tidak perlu unduh.
+fetch_private() {
+  local url="$1" out="$2" token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+  if [ -n "$token" ]; then
+    curl -fsSL -H "Authorization: Bearer $token" "$url" -o "$out"
+  else
+    curl -fsSL "$url" -o "$out"
+  fi
+}
+
 require_root
 
 if ! grep -q '^PRETTY_NAME="Ubuntu 24\.04' /etc/os-release 2>/dev/null; then
@@ -166,8 +177,9 @@ printf '\n== Pasang TryCloudflare (modul terpisah) ==\n'
 if [ -r "$SCRIPT_DIR/trycloudflare.sh" ]; then
   install -m 755 "$SCRIPT_DIR/trycloudflare.sh" "$TMP_DIR/trycloudflare.sh"
 else
-  curl -fsSL "$SATSET_BASE/$SATSET_REF/trycloudflare.sh" \
-    -o "$TMP_DIR/trycloudflare.sh"
+  fetch_private "$SATSET_BASE/$SATSET_REF/trycloudflare.sh" \
+    "$TMP_DIR/trycloudflare.sh" ||
+    die "gagal mengambil trycloudflare.sh. Repo private: clone dulu lalu jalankan install.sh dari folder repo, atau set GITHUB_TOKEN."
 fi
 [ -s "$TMP_DIR/trycloudflare.sh" ] ||
   die "gagal mengambil trycloudflare.sh"

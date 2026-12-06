@@ -5,9 +5,21 @@ Repo ini terpisah dari repo backup dan tidak berisi kredensial.
 
 ## Jalankan sekali
 
+Repo ini **private**. Jalankan dari hasil clone (cara utama):
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yatznevercry-tech/pterodactyl-oci-satset/main/install.sh \
-  -o /tmp/pterodactyl-oci-install.sh && sudo bash /tmp/pterodactyl-oci-install.sh
+gh repo clone yatznevercry-tech/pterodactyl-oci-satset
+cd pterodactyl-oci-satset
+sudo bash install.sh
+```
+
+Alternatif unduh langsung dengan token (jika tidak mau clone):
+
+```bash
+export GITHUB_TOKEN=ghp_xxx   # token dengan akses repo ini
+curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+  https://raw.githubusercontent.com/yatznevercry-tech/pterodactyl-oci-satset/main/install.sh \
+  -o /tmp/pterodactyl-oci-install.sh && sudo -E bash /tmp/pterodactyl-oci-install.sh
 ```
 
 Tidak perlu domain, akun, token, atau input interaktif. Installer membuat
