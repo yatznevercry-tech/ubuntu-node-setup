@@ -134,7 +134,6 @@ After=pterodactyl-quick-tunnel-config.service
 EOF
   install -m 755 "$0" /usr/local/sbin/pterodactyl-trycloudflare
   systemctl daemon-reload
-  systemctl enable "$CONFIG_SERVICE"
   systemctl start "$CONFIG_SERVICE"
   systemctl enable --now wings pteroq
 }

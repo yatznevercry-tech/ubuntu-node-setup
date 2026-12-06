@@ -139,6 +139,15 @@ env \
   user_firstname="Admin" user_lastname="Admin" user_password="$ADMIN_PASSWORD" \
   bash "$TMP_DIR/panel.sh"
 
+# umask 077 membuat folder Panel 0700 milik root, sehingga nginx/PHP-FPM
+# (www-data) tidak bisa membacanya -> "File not found." dan Wings gagal
+# mengambil konfigurasi. Samakan izin seperti instalasi Pterodactyl normal.
+printf '\n== Rapikan izin Panel ==\n'
+chown -R www-data:www-data "$PANEL_DIR"
+find "$PANEL_DIR" -type d -exec chmod 755 {} +
+find "$PANEL_DIR" -type f -exec chmod 644 {} +
+chmod 600 "$PANEL_DIR/.env"
+
 printf '\n== Pasang Wings ==\n'
 curl -fsSL "$INSTALLER_BASE/$INSTALLER_REF/installers/wings.sh" -o "$TMP_DIR/wings.sh"
 # wings.sh membuat keyring repo Docker. Dengan umask 077 warisan skrip ini,
@@ -165,7 +174,7 @@ fi
 [[ "$LOCATION_ID" =~ ^[0-9]+$ ]] || die "gagal membaca ID lokasi dari Panel"
 
 TOTAL_MEMORY_MB="$(awk '/MemTotal:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-TOTAL_DISK_MB="$(df -Pm --output=size / | awk 'NR==2 {print $1}')"
+TOTAL_DISK_MB="$(df -Pm / | awk 'NR==2 {print $2}')"
 NODE_MEMORY_MB=$((TOTAL_MEMORY_MB - 512))
 NODE_DISK_MB=$((TOTAL_DISK_MB - 2048))
 (( NODE_MEMORY_MB >= 512 )) || die "VM perlu sedikitnya 1 GiB RAM agar tersisa 512 MiB untuk node"
