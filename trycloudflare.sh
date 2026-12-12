@@ -73,7 +73,10 @@ Panel: ${panel_url}
 Wings: ${wings_url}
 EOF_URLS
   chmod 600 /root/pterodactyl-quick-tunnel-urls.txt
-  sed -i "s|^Panel URL:.*|Panel URL: ${panel_url}|" /root/pterodactyl-credentials.txt
+  # File ini dibuat install.sh; saat modul dijalankan mandiri bisa belum ada.
+  if [ -f /root/pterodactyl-credentials.txt ]; then
+    sed -i "s|^Panel URL:.*|Panel URL: ${panel_url}|" /root/pterodactyl-credentials.txt
+  fi
 }
 
 install_services() {
