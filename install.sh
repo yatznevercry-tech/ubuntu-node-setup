@@ -7,7 +7,7 @@ readonly INSTALLER_BASE="https://raw.githubusercontent.com/pterodactyl-installer
 # Modul tunnel diambil dari commit tetap, bukan main, supaya instalasi
 # reprodusibel. Jika repo di-clone, versi lokal di samping install.sh dipakai.
 readonly SATSET_BASE="https://raw.githubusercontent.com/yatznevercry-tech/ubuntu-node-setup"
-readonly SATSET_REF="9582486bdd9b88b8433b63b1ff7a7fb78ed7499f"
+readonly SATSET_REF="a93a9be3946df6e37723f3a71785b03cf2f773f6"
 readonly PANEL_DIR="/var/www/pterodactyl"
 readonly CREDENTIALS_FILE="/root/pterodactyl-credentials.txt"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -221,7 +221,10 @@ if command -v ufw >/dev/null 2>&1 && ufw status | grep -q '^Status: active'; the
 fi
 
 printf '\n== Selesai ==\n'
-cat /root/pterodactyl-quick-tunnel-urls.txt
+# Jangan gagalkan instalasi yang sudah sukses hanya karena file URL belum ada.
+if [ -r /root/pterodactyl-quick-tunnel-urls.txt ]; then
+  cat /root/pterodactyl-quick-tunnel-urls.txt
+fi
 printf 'Admin: %s (%s); password disimpan di %s\n' "$ADMIN_USERNAME" "$ADMIN_EMAIL" "$CREDENTIALS_FILE"
 printf 'Allocation game: %s:25565/TCP; SFTP Wings: TCP 2022\n' "$PUBLIC_IP"
 printf 'Buka inbound TCP 2022 dan 25565 di OCI Security List/NSG. URL TryCloudflare berubah saat VM restart.\n'
